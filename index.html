@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Manutenção">
+  <meta name="description" content="App de Relatório de Manutenção">
+  <link rel="manifest" id="manifestPlaceholder">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%232563eb'/%3E%3Ctext x='96' y='96' fill='white' font-size='80' font-family='Arial' text-anchor='middle' dy='.35em'%3E📋%3C/text%3E%3C/svg%3E">
+  <title>Relatório de Manutenção</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: #f3f4f6; 
+      padding: 12px; 
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      padding-bottom: 20px;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    .card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 16px; margin-bottom: 16px; }
+    
+    .app-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .app-header h1 { font-size: 22px; margin-bottom: 8px; }
+    .app-header p { font-size: 13px; opacity: 0.95; }
+    
+    .install-banner {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+      display: none;
+    }
+    .install-banner h3 { font-size: 16px; margin-bottom: 8px; }
+    .install-banner button {
+      background: white;
+      color: #059669;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    
+    .setup-guide {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .setup-guide h3 {
+      color: #92400e;
+      font-size: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .setup-guide ol {
+      margin-left: 20px;
+      color: #78350f;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .setup-guide li { margin-bottom: 8px; }
+    .setup-guide strong { color: #92400e; }
+    .setup-guide code {
+      background: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 13px;
+    }
+    
+    h2 { color: #374151; margin-bottom: 12px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .section-number { 
+      background: #2563eb; 
+      color: white; 
+      width: 28px; 
+      height: 28px; 
+      border-radius: 50%; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; color: #374151; margin-bottom: 6px; font-size: 14px; }
+    input[type="text"], input[type="date"], select, textarea { 
+      width: 100%; 
+      padding: 12px; 
+      border: 2px solid #d1d5db; 
+      border-radius: 8px; 
+      font-size: 16px;
+      -webkit-appearance: none;
+      background: white;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    textarea { resize: vertical; font-family: inherit; min-height: 70px; }
+    
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    
+    .btn { 
+      padding: 14px 20px; 
+      border: none; 
+      border-radius: 10px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      font-size: 16px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 8px;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-success { background: #16a34a; color: white; padding: 16px; font-size: 17px; }
+    .btn-success:disabled { background: #9ca3af; cursor: not-allowed; opacity: 0.6; }
+    .btn-secondary { background: #6b7280; color: white; margin-top: 8px; }
+    .btn-danger-full { background: #dc2626; color: white; margin-top: 12px; }
+    .btn-icon { background: transparent; color: #2563eb; padding: 8px; width: auto; min-width: 40px; }
+    .btn-icon.delete { color: #dc2626; }
+    
+    .servico-item { 
+      border: 2px solid #e5e7eb; 
+      border-radius: 10px; 
+      padding: 14px; 
+      background: #f9fafb; 
+      margin-bottom: 12px;
+    }
+    .servico-header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: flex-start; 
+      margin-bottom: 10px; 
+      gap: 8px;
+    }
+    .servico-content { flex: 1; min-width: 0; }
+    .servico-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge { 
+      padding: 5px 10px; 
+      border-radius: 6px; 
+      font-size: 11px; 
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .badge-corretiva { background: #fee2e2; color: #991b1b; }
+    .badge-preventiva { background: #dbeafe; color: #1e40af; }
+    .badge-melhoria { background: #dcfce7; color: #166534; }
+    .badge-concluido { background: #d1fae5; color: #065f46; }
+    .badge-aguardando { background: #fef3c7; color: #92400e; }
+    .badge-andamento { background: #dbeafe; color: #1e40af; }
+    
+    .servico-title { font-size: 15px; font-weight: 600; color: #1f2937; margin-bottom: 6px; }
+    .servico-text { font-size: 14px; color: #4b5563; line-height: 1.5; }
+    .servico-meta { font-size: 13px; color: #6b7280; margin-top: 6px; }
+    
+    .preview-image { 
+      width: 80px; 
+      height: 80px; 
+      margin: 6px 6px 0 0; 
+      border: 2px solid #d1d5db; 
+      border-radius: 8px; 
+      object-fit: cover;
+    }
+    .foto-wrapper { position: relative; display: inline-block; }
+    .foto-wrapper .remove-foto { 
+      position: absolute; 
+      top: -6px; 
+      right: -6px; 
+      background: #dc2626; 
+      color: white; 
+      border: none; 
+      border-radius: 50%; 
+      width: 26px; 
+      height: 26px; 
+      cursor: pointer; 
+      font-size: 16px; 
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .alert { 
+      padding: 12px 14px; 
+      border-radius: 8px; 
+      margin-bottom: 16px; 
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    
+    .campo-condicional { 
+      display: none; 
+      margin-top: 12px; 
+      padding: 14px; 
+      background: #fef3c7; 
+      border-left: 4px solid #f59e0b; 
+      border-radius: 8px;
+    }
+    
+    .camera-btn { background: #3b82f6; color: white; }
+    
+    .floating-save {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: white;
+      padding: 10px 24px;
+      border-radius: 50px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 1000;
+      display: none;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translate(-50%, 100px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    
+    .btn-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    
+    .summary-card {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .summary-item {
+      text-align: center;
+      background: rgba(255,255,255,0.15);
+      padding: 12px 8px;
+      border-radius: 8px;
+    }
+    .summary-number { font-size: 24px; font-weight: 700; }
+    .summary-label { font-size: 11px; opacity: 0.9; margin-top: 4px; }
+    
+    @media (max-width: 640px) {
+      body { padding: 8px; padding-bottom: 20px; }
+      .card { padding: 14px; }
+      .app-header h1 { font-size: 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="app-header">
+      <h1>📋 Relatório de Manutenção</h1>
+      <p>App Mobile PWA</p>
+    </div>
+
+    <div id="installBanner" class="install-banner">
+      <h3>🎉 Instale o App!</h3>
+      <p>Adicione à tela inicial para acesso rápido</p>
+      <button id="installBtn">📥 Instalar Agora</button>
+    </div>
+
+    <div id="setupGuide" class="setup-guide">
+      <h3>🚀 Como instalar este app:</h3>
+      <ol>
+        <li><strong>Salve este arquivo</strong> como <code>index.html</code></li>
+        <li><strong>Faça upload</strong> no GitHub Pages, Netlify ou Vercel</li>
+        <li><strong>Abra o link HTTPS</strong> no celular</li>
+        <li><strong>Instale:</strong>
+          <ul style="margin-top: 6px;">
+            <li>📱 <strong>Android:</strong> Menu (⋮) → "Instalar app"</li>
+            <li>🍎 <strong>iPhone:</strong> Compartilhar → "Adicionar à Tela de Início"</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <div id="summaryCard" class="summary-card" style="display: none;">
+      <div style="font-size: 14px; font-weight: 600;">📊 Resumo da Semana</div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-number" id="totalCorretiva">0</div>
+          <div class="summary-label">Corretivas</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-number" id="totalPreventiva">0</div>
+          <div class="summary-label">Preventivas</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-number" id="totalMelhoria">0</div>
+          <div class="summary-label">Melhorias</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h2><span class="section-number">1</span>Informações Gerais</h2>
+      
+      <div id="autoSaveAlert" class="alert alert-success" style="display: none;">✓ Dados salvos!</div>
+      
+      <div class="form-group">
+        <label>Responsável</label>
+        <input type="text" id="responsavel" value="WANDERSON CARVALHO TEIXEIRA">
+      </div>
+      
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Data Início</label>
+          <input type="date" id="dataInicio">
+        </div>
+        <div class="form-group">
+          <label>Data Fim</label>
+          <input type="date" id="dataFim">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Foco do Mês</label>
+        <input type="text" id="foco" placeholder="Ex: Mapeamento das Máquinas">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle"><span class="section-number">2</span>Adicionar Serviço</h2>
+      
+      <div class="form-group">
+        <label>Data do Serviço *</label>
+        <input type="date" id="servicoData">
+      </div>
+      
+      <div class="form-group">
+        <label>Tipo de Manutenção *</label>
+        <select id="servicoTipo">
+          <option value="CORRETIVA">🔴 CORRETIVA</option>
+          <option value="PREVENTIVA">🔵 PREVENTIVA</option>
+          <option value="MELHORIA">🟢 MELHORIA</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Equipamento *</label>
+        <input type="text" id="servicoEquipamento" placeholder="Ex: Compressor 175L">
+      </div>
+
+      <div class="form-group">
+        <label>Status *</label>
+        <select id="servicoStatus">
+          <option value="CONCLUIDO">✅ Concluído</option>
+          <option value="AGUARDANDO">⏳ Aguardando Material</option>
+          <option value="ANDAMENTO">🔧 Em Andamento</option>
+        </select>
+      </div>
+
+      <div id="campoMaterialAguardando" class="campo-condicional">
+        <label style="color: #92400e; font-weight: 600;">⚠️ Qual material está aguardando?</label>
+        <input type="text" id="materialAguardando" placeholder="Ex: Rolamento 6205..." style="margin-top: 8px;">
+      </div>
+
+      <div class="form-group">
+        <label>Problema Identificado</label>
+        <textarea id="servicoProblema" placeholder="Descreva o problema..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Ação Realizada *</label>
+        <textarea id="servicoAcao" placeholder="Descreva o que foi feito..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Materiais Utilizados</label>
+        <input type="text" id="servicoMateriais" placeholder="Ex: Rolamento 2204 (1 un.)">
+      </div>
+
+      <div class="form-group">
+        <label>Observações</label>
+        <textarea id="servicoObservacoes" placeholder="Observações adicionais..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>📷 Fotos do Serviço</label>
+        <input type="file" id="servicoFoto" accept="image/*" multiple capture="environment" style="display: none;">
+        <button class="btn camera-btn" onclick="document.getElementById('servicoFoto').click()">📸 Tirar/Adicionar Fotos</button>
+        <div id="fotosPreviewContainer" style="margin-top: 12px;"></div>
+      </div>
+
+      <button class="btn btn-primary" id="btnAdicionarServico">➕ Adicionar Serviço</button>
+      <button class="btn btn-secondary" id="btnCancelarEdicao" style="display: none;">✖️ Cancelar</button>
+    </div>
+
+    <div id="servicosContainer" class="card" style="display: none;">
+      <h2><span class="section-number">3</span>Serviços (<span id="servicosCount">0</span>)</h2>
+      <div id="servicosList"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="section-number">4</span>Próxima Semana</h2>
+      <textarea id="proximaSemana" placeholder="Planejamento para a próxima semana..."></textarea>
+    </div>
+
+    <button class="btn btn-success" id="btnGerarPDF" disabled>📄 Gerar Relatório PDF</button>
+    <button class="btn btn-danger-full" id="btnLimparTudo">🗑️ Limpar Tudo</button>
+  </div>
+
+  <div id="floatingSave" class="floating-save">✓ Salvo!</div>
+
+  <script>
+    // PWA Configuration
+    const manifestData = {
+      name: "Relatório de Manutenção",
+      short_name: "Manutenção",
+      description: "App de relatório semanal de manutenção",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#f3f4f6",
+      theme_color: "#2563eb",
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%232563eb'/%3E%3Ctext x='96' y='96' fill='white' font-size='80' font-family='Arial' text-anchor='middle' dy='.35em'%3E📋%3C/text%3E%3C/svg%3E",
+          sizes: "192x192",
+          type: "image/svg+xml"
+        },
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%232563eb'/%3E%3Ctext x='256' y='256' fill='white' font-size='200' font-family='Arial' text-anchor='middle' dy='.35em'%3E📋%3C/text%3E%3C/svg%3E",
+          sizes: "512x512",
+          type: "image/svg+xml"
+        }
+      ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(manifestBlob);
+    document.getElementById('manifestPlaceholder').setAttribute('href', manifestURL);
+
+    let deferredPrompt;
+    const state = { servicos: [], fotosAtuais: [], servicoEditandoId: null };
+
+    // Install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').style.display = 'block';
+      document.getElementById('setupGuide').style.display = 'none';
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('installBanner').style.display = 'none';
+        }
+        deferredPrompt = null;
+      }
+    });
+
+    // Check if installed
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      document.getElementById('setupGuide').style.display = 'none';
+    }
+
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'manutencao-v1';
+        self.addEventListener('install', (e) => {
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(clients.claim());
+        });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(
+            fetch(e.request).catch(() => caches.match(e.request))
+          );
+        });
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl);
+    }
+
+    // Event Listeners
+    document.getElementById('servicoFoto').addEventListener('change', handleFileChange);
+    document.getElementById('btnAdicionarServico').addEventListener('click', adicionarServico);
+    document.getElementById('btnCancelarEdicao').addEventListener('click', cancelarEdicao);
+    document.getElementById('btnGerarPDF').addEventListener('click', gerarPDF);
+    document.getElementById('btnLimparTudo').addEventListener('click', limparTudo);
+    
+    document.getElementById('servicoStatus').addEventListener('change', function() {
+      const campo = document.getElementById('campoMaterialAguardando');
+      campo.style.display = this.value === 'AGUARDANDO' ? 'block' : 'none';
+      if (this.value !== 'AGUARDANDO') document.getElementById('materialAguardando').value = '';
+    });
+
+    const camposAutoSave = ['responsavel', 'dataInicio', 'dataFim', 'foco', 'proximaSemana'];
+    camposAutoSave.forEach(campo => {
+      const el = document.getElementById(campo);
+      if (el) {
+        el.addEventListener('input', salvarAutomaticamente);
+        el.addEventListener('change', salvarAutomaticamente);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', carregarDadosSalvos);
+
+    function salvarAutomaticamente() {
+      const dados = {
+        responsavel: document.getElementById('responsavel').value,
+        dataInicio: document.getElementById('dataInicio').value,
+        dataFim: document.getElementById('dataFim').value,
+        foco: document.getElementById('foco').value,
+        proximaSemana: document.getElementById('proximaSemana').value,
+        servicos: state.servicos
+      };
+      try {
+        localStorage.setItem('relatorioManutencao', JSON.stringify(dados));
+        const floatingSave = document.getElementById('floatingSave');
+        floatingSave.style.display = 'block';
+        setTimeout(() => { floatingSave.style.display = 'none'; }, 1500);
+      } catch (e) {
+        console.log('Erro:', e);
+      }
+    }
+
+    function carregarDadosSalvos() {
+      try {
+        const dadosSalvos = localStorage.getItem('relatorioManutencao');
+        if (dadosSalvos) {
+          const dados = JSON.parse(dadosSalvos);
+          document.getElementById('responsavel').value = dados.responsavel || 'WANDERSON CARVALHO TEIXEIRA';
+          document.getElementById('dataInicio').value = dados.dataInicio || '';
+          document.getElementById('dataFim').value = dados.dataFim || '';
+          document.getElementById('foco').value = dados.foco || '';
+          document.getElementById('proximaSemana').value = dados.proximaSemana || '';
+          if (dados.servicos) {
+            state.servicos = dados.servicos;
+            renderizarServicos();
+            atualizarResumo();
+          }
+        }
+      } catch (e) {
+        console.log('Erro:', e);
+      }
+    }
+
+    function handleFileChange(e) {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          state.fotosAtuais.push(event.target.result);
+          renderizarFotosPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    }
+
+    function renderizarFotosPreview() {
+      const container = document.getElementById('fotosPreviewContainer');
+      container.innerHTML = state.fotosAtuais.map((foto, index) => `
+        <div class="foto-wrapper">
+          <img src="${foto}" class="preview-image">
+          <button class="remove-foto" onclick="removerFotoPreview(${index})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removerFotoPreview(index) {
+      state.fotosAtuais.splice(index, 1);
+      renderizarFotosPreview();
+    }
+
+    function adicionarServico() {
+      const data = document.getElementById('servicoData').value;
+      const tipo = document.getElementById('servicoTipo').value;
+      const equipamento = document.getElementById('servicoEquipamento').value;
+      const status = document.getElementById('servicoStatus').value;
+      const materialAguardando = document.getElementById('materialAguardando').value;
+      const problema = document.getElementById('servicoProblema').value;
+      const acao = document.getElementById('servicoAcao').value;
+      const materiais = document.getElementById('servicoMateriais').value;
+      const observacoes = document.getElementById('servicoObservacoes').value;
+
+      if (!data || !equipamento || !acao) {
+        alert('Informe o material aguardando');
+        return;
+      }
+
+      if (state.servicoEditandoId !== null) {
+        const index = state.servicos.findIndex(s => s.id === state.servicoEditandoId);
+        if (index !== -1) {
+          state.servicos[index] = {
+            ...state.servicos[index],
+            data, tipo, equipamento, status, materialAguardando, problema, acao, materiais, observacoes,
+            fotos: [...state.fotosAtuais]
+          };
+        }
+        cancelarEdicao();
+        mostrarAlerta('Serviço atualizado!');
+      } else {
+        state.servicos.push({
+          id: Date.now(),
+          data, tipo, equipamento, status, materialAguardando, problema, acao, materiais, observacoes,
+          fotos: [...state.fotosAtuais]
+        });
+        mostrarAlerta('Serviço adicionado!');
+      }
+
+      renderizarServicos();
+      atualizarResumo();
+      limparFormulario();
+      salvarAutomaticamente();
+      window.scrollTo({ top: document.getElementById('servicosContainer').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function editarServico(id) {
+      const servico = state.servicos.find(s => s.id === id);
+      if (!servico) return;
+
+      state.servicoEditandoId = id;
+      document.getElementById('servicoData').value = servico.data;
+      document.getElementById('servicoTipo').value = servico.tipo;
+      document.getElementById('servicoEquipamento').value = servico.equipamento;
+      document.getElementById('servicoStatus').value = servico.status || 'CONCLUIDO';
+      document.getElementById('servicoProblema').value = servico.problema || '';
+      document.getElementById('servicoAcao').value = servico.acao;
+      document.getElementById('servicoMateriais').value = servico.materiais || '';
+      document.getElementById('servicoObservacoes').value = servico.observacoes || '';
+      
+      if (servico.status === 'AGUARDANDO') {
+        document.getElementById('campoMaterialAguardando').style.display = 'block';
+        document.getElementById('materialAguardando').value = servico.materialAguardando || '';
+      }
+      
+      state.fotosAtuais = [...(servico.fotos || [])];
+      renderizarFotosPreview();
+
+      document.getElementById('formTitle').innerHTML = '<span class="section-number">✏️</span>Editando Serviço';
+      document.getElementById('btnAdicionarServico').textContent = '💾 Salvar Alterações';
+      document.getElementById('btnCancelarEdicao').style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelarEdicao() {
+      state.servicoEditandoId = null;
+      limparFormulario();
+      document.getElementById('formTitle').innerHTML = '<span class="section-number">2</span>Adicionar Serviço';
+      document.getElementById('btnAdicionarServico').textContent = '➕ Adicionar Serviço';
+      document.getElementById('btnCancelarEdicao').style.display = 'none';
+    }
+
+    function limparFormulario() {
+      document.getElementById('servicoEquipamento').value = '';
+      document.getElementById('servicoStatus').value = 'CONCLUIDO';
+      document.getElementById('servicoProblema').value = '';
+      document.getElementById('servicoAcao').value = '';
+      document.getElementById('servicoMateriais').value = '';
+      document.getElementById('servicoObservacoes').value = '';
+      document.getElementById('materialAguardando').value = '';
+      document.getElementById('campoMaterialAguardando').style.display = 'none';
+      state.fotosAtuais = [];
+      renderizarFotosPreview();
+    }
+
+    function removerServico(id) {
+      if (confirm('Remover este serviço?')) {
+        state.servicos = state.servicos.filter(s => s.id !== id);
+        renderizarServicos();
+        atualizarResumo();
+        mostrarAlerta('Serviço removido!');
+        salvarAutomaticamente();
+      }
+    }
+
+    function getStatusBadge(status) {
+      const badges = {
+        'CONCLUIDO': { class: 'badge-concluido', text: '✅ Concluído' },
+        'AGUARDANDO': { class: 'badge-aguardando', text: '⏳ Aguardando' },
+        'ANDAMENTO': { class: 'badge-andamento', text: '🔧 Andamento' }
+      };
+      return badges[status] || badges['CONCLUIDO'];
+    }
+
+    function atualizarResumo() {
+      const summary = document.getElementById('summaryCard');
+      if (state.servicos.length === 0) {
+        summary.style.display = 'none';
+        return;
+      }
+      
+      summary.style.display = 'block';
+      document.getElementById('totalCorretiva').textContent = state.servicos.filter(s => s.tipo === 'CORRETIVA').length;
+      document.getElementById('totalPreventiva').textContent = state.servicos.filter(s => s.tipo === 'PREVENTIVA').length;
+      document.getElementById('totalMelhoria').textContent = state.servicos.filter(s => s.tipo === 'MELHORIA').length;
+    }
+
+    function renderizarServicos() {
+      const container = document.getElementById('servicosContainer');
+      const list = document.getElementById('servicosList');
+      const count = document.getElementById('servicosCount');
+      const btnPDF = document.getElementById('btnGerarPDF');
+
+      if (state.servicos.length === 0) {
+        container.style.display = 'none';
+        btnPDF.disabled = true;
+        return;
+      }
+
+      container.style.display = 'block';
+      btnPDF.disabled = false;
+      count.textContent = state.servicos.length;
+
+      list.innerHTML = state.servicos.map(servico => {
+        const badgeClass = servico.tipo === 'CORRETIVA' ? 'badge-corretiva' :
+                          servico.tipo === 'PREVENTIVA' ? 'badge-preventiva' : 'badge-melhoria';
+        const statusBadge = getStatusBadge(servico.status);
+        const numFotos = (servico.fotos || []).length;
+        
+        return `
+          <div class="servico-item">
+            <div class="servico-header">
+              <div class="servico-content">
+                <div class="servico-badges">
+                  <span class="badge ${badgeClass}">${servico.tipo}</span>
+                  <span class="badge ${statusBadge.class}">${statusBadge.text}</span>
+                </div>
+                <div class="servico-title">${servico.equipamento}</div>
+                <div class="servico-text">${servico.acao}</div>
+                ${servico.materialAguardando ? `<div class="servico-meta" style="color: #dc2626;">⚠️ Aguardando: ${servico.materialAguardando}</div>` : ''}
+                ${servico.materiais ? `<div class="servico-meta">📦 ${servico.materiais}</div>` : ''}
+                <div class="servico-meta">📅 ${formatarData(servico.data)} ${numFotos > 0 ? `• 📷 ${numFotos} foto(s)` : ''}</div>
+              </div>
+              <div class="btn-actions">
+                <button class="btn btn-icon" onclick="editarServico(${servico.id})">✏️</button>
+                <button class="btn btn-icon delete" onclick="removerServico(${servico.id})">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatarData(data) {
+      if (!data) return '';
+      const d = new Date(data + 'T12:00:00');
+      return d.toLocaleDateString('pt-BR');
+    }
+
+    function mostrarAlerta(msg) {
+      const alert = document.getElementById('autoSaveAlert');
+      alert.textContent = '✓ ' + msg;
+      alert.style.display = 'flex';
+      setTimeout(() => { alert.style.display = 'none'; }, 2500);
+    }
+
+    function gerarEstatisticas() {
+      const stats = {
+        corretiva: state.servicos.filter(s => s.tipo === 'CORRETIVA').length,
+        preventiva: state.servicos.filter(s => s.tipo === 'PREVENTIVA').length,
+        melhoria: state.servicos.filter(s => s.tipo === 'MELHORIA').length
+      };
+      const total = stats.corretiva + stats.preventiva + stats.melhoria;
+      return {
+        ...stats, total,
+        percCorretiva: total > 0 ? ((stats.corretiva / total) * 100).toFixed(1) : 0,
+        percPreventiva: total > 0 ? ((stats.preventiva / total) * 100).toFixed(1) : 0,
+        percMelhoria: total > 0 ? ((stats.melhoria / total) * 100).toFixed(1) : 0
+      };
+    }
+
+    function gerarPDF() {
+      const responsavel = document.getElementById('responsavel').value;
+      const dataInicio = document.getElementById('dataInicio').value;
+      const dataFim = document.getElementById('dataFim').value;
+      const foco = document.getElementById('foco').value;
+      const proximaSemana = document.getElementById('proximaSemana').value;
+      const stats = gerarEstatisticas();
+
+      if (!dataInicio || !dataFim) {
+        alert('Preencha as datas antes de gerar o relatório!');
+        return;
+      }
+
+      const servicosPorData = {};
+      state.servicos.forEach(servico => {
+        if (!servicosPorData[servico.data]) servicosPorData[servico.data] = [];
+        servicosPorData[servico.data].push(servico);
+      });
+      const datas = Object.keys(servicosPorData).sort();
+
+      let servicosHTML = '';
+      datas.forEach(data => {
+        servicosHTML += `<div class="data-header">${formatarData(data)}</div>`;
+        servicosPorData[data].forEach(servico => {
+          const tipoClass = servico.tipo === 'CORRETIVA' ? 'tipo-corretiva' :
+                           servico.tipo === 'PREVENTIVA' ? 'tipo-preventiva' : 'tipo-melhoria';
+          const statusBadge = getStatusBadge(servico.status);
+          
+          servicosHTML += `
+            <div class="servico">
+              <div class="servico-header ${tipoClass}">
+                ${servico.tipo} - ${servico.equipamento}
+              </div>
+              <div class="servico-body">
+                <span class="status-badge status-${servico.status.toLowerCase()}">${statusBadge.text}</span>
+                ${servico.problema ? `<div class="campo"><strong>Problema:</strong><p>${servico.problema}</p></div>` : ''}
+                <div class="campo"><strong>Ação:</strong><p>${servico.acao}</p></div>
+                ${servico.materialAguardando ? `<div class="campo"><strong>⚠️ Aguardando:</strong><p>${servico.materialAguardando}</p></div>` : ''}
+                ${servico.materiais ? `<div class="campo"><strong>Materiais:</strong><p>${servico.materiais}</p></div>` : ''}
+                ${servico.observacoes ? `<div class="campo"><strong>Observações:</strong><p>${servico.observacoes}</p></div>` : ''}
+                ${servico.fotos && servico.fotos.length > 0 ? `<div class="campo"><strong>Fotos:</strong><br>${servico.fotos.map(f => `<img src="${f}" class="foto">`).join('')}</div>` : ''}
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Relatório ${formatarData(dataInicio)}-${formatarData(dataFim)}</title><style>*{margin:0;padding:0}body{font-family:Arial;padding:20px;line-height:1.5}.header{text-align:center;border-bottom:3px solid #2563eb;padding-bottom:16px;margin-bottom:24px}.header h1{font-size:24px;color:#1e3a8a;margin-bottom:8px}.info-section{background:#eff6ff;padding:16px;margin-bottom:24px;border-left:4px solid #2563eb;border-radius:4px}.info-row{margin-bottom:8px;font-size:14px}.info-row strong{color:#2563eb}.stats-section{background:#f9fafb;border:2px solid #e5e7eb;padding:20px;margin-bottom:24px;border-radius:8px}.stats-title{color:#1e3a8a;font-size:18px;font-weight:bold;text-align:center;margin-bottom:16px}.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.stat-card{text-align:center;padding:16px;border-radius:8px;border:2px solid}.stat-card.corretiva{background:#fee2e2;border-color:#dc2626}.stat-card.preventiva{background:#dbeafe;border-color:#2563eb}.stat-card.melhoria{background:#dcfce7;border-color:#16a34a}.stat-number{font-size:40px;font-weight:bold;margin-bottom:8px}.stat-card.corretiva .stat-number{color:#dc2626}.stat-card.preventiva .stat-number{color:#2563eb}.stat-card.melhoria .stat-number{color:#16a34a}.stat-label{font-size:14px;font-weight:600;color:#374151}.section-title{color:#2563eb;font-size:20px;font-weight:bold;margin:24px 0 16px;border-bottom:2px solid #e5e7eb;padding-bottom:8px}.data-header{background:#2563eb;color:white;padding:10px 16px;font-size:16px;font-weight:bold;margin-top:20px;margin-bottom:12px;border-radius:4px}.servico{border:1px solid #e5e7eb;margin-bottom:16px;border-radius:6px;overflow:hidden;page-break-inside:avoid}.servico-header{padding:12px 16px;font-weight:bold;font-size:16px;border-left:5px solid}.tipo-corretiva{background:#fee2e2;border-left-color:#dc2626!important}.tipo-preventiva{background:#dbeafe;border-left-color:#2563eb!important}.tipo-melhoria{background:#dcfce7;border-left-color:#16a34a!important}.servico-body{padding:16px}.campo{margin-bottom:14px}.campo strong{display:block;color:#2563eb;margin-bottom:6px;font-size:14px}.campo p{padding-left:16px;color:#4b5563;font-size:14px;line-height:1.6;white-space:pre-wrap}.status-badge{display:inline-block;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:12px}.status-concluido{background:#d1fae5;color:#065f46}.status-aguardando{background:#fef3c7;color:#92400e}.status-andamento{background:#dbeafe;color:#1e40af}.foto{max-width:200px;max-height:280px;margin:8px 8px 0 0;border:1px solid #d1d5db;border-radius:4px;object-fit:contain}</style></head><body><div class="header"><h1>📋 RELATÓRIO SEMANAL DE MANUTENÇÃO</h1><p>${formatarData(dataInicio)} a ${formatarData(dataFim)}</p></div><div class="info-section"><div class="info-row"><strong>Responsável:</strong> ${responsavel}</div>${foco ? `<div class="info-row"><strong>Foco:</strong> ${foco}</div>` : ''}</div><div class="stats-section"><div class="stats-title">📊 ESTATÍSTICAS</div><div class="stats-grid"><div class="stat-card corretiva"><div class="stat-number">${stats.corretiva}</div><div class="stat-label">CORRETIVAS</div><div style="font-size:12px;color:#6b7280">${stats.percCorretiva}%</div></div><div class="stat-card preventiva"><div class="stat-number">${stats.preventiva}</div><div class="stat-label">PREVENTIVAS</div><div style="font-size:12px;color:#6b7280">${stats.percPreventiva}%</div></div><div class="stat-card melhoria"><div class="stat-number">${stats.melhoria}</div><div class="stat-label">MELHORIAS</div><div style="font-size:12px;color:#6b7280">${stats.percMelhoria}%</div></div></div></div><div class="section-title">📋 SERVIÇOS REALIZADOS</div>${servicosHTML}${proximaSemana ? `<div class="section-title">📅 PRÓXIMA SEMANA</div><div class="info-section"><p style="white-space:pre-wrap">${proximaSemana}</p></div>` : ''}</body></html>`;
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio_${dataInicio}_${dataFim}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      
+      alert('✅ Relatório baixado! Abra o arquivo e use Ctrl+P para salvar em PDF.');
+    }
+
+    function limparTudo() {
+      if (confirm('Apagar TODOS os dados e iniciar nova semana?')) {
+        localStorage.removeItem('relatorioManutencao');
+        state.servicos = [];
+        state.fotosAtuais = [];
+        state.servicoEditandoId = null;
+        document.getElementById('responsavel').value = 'WANDERSON CARVALHO TEIXEIRA';
+        document.getElementById('dataInicio').value = '';
+        document.getElementById('dataFim').value = '';
+        document.getElementById('foco').value = '';
+        document.getElementById('proximaSemana').value = '';
+        limparFormulario();
+        renderizarServicos();
+        atualizarResumo();
+        mostrarAlerta('Dados limpos!');
+      }
+    }
+  </script>
+</body>
+</html>Preencha os campos obrigatórios');
+        return;
+      }
+
+      if (status === 'AGUARDANDO' && !materialAguardando) {
+        alert('
